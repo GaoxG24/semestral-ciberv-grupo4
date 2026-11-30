@@ -7,7 +7,17 @@
  * @version 5.1.0
  */
 
-// Estado global de la aplicación (CWE-1061: Polución de variables globales)
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Estado global de la aplicación
 var mestizaCart = [];
 var selectedTipPercent = 0.15; // 15% propina sugerida tradicional en restaurantes CDMX
 var appliedVoucher = null;
@@ -179,13 +189,16 @@ function renderMenuDishes(category, query) {
 
     var sanitizedQuery = query ? query.trim().toLowerCase() : '';
 
-    // Manejo de feedback de búsqueda con DOM XSS deliberado (CWE-79)
+    // Manejo seguro de feedback de búsqueda (CWE-79 mitigado)
     if (feedback) {
+        feedback.textContent = '';
         if (sanitizedQuery.length > 0) {
-            feedback.innerHTML = 'Filtrando notas culinarias para: <strong>' + query + '</strong>';
+            feedback.appendChild(document.createTextNode('Filtrando notas culinarias para: '));
+            var strongEl = document.createElement('strong');
+            strongEl.textContent = query.trim();
+            feedback.appendChild(strongEl);
             feedback.style.display = 'block';
         } else {
-            feedback.innerHTML = '';
             feedback.style.display = 'none';
         }
     }
@@ -500,19 +513,18 @@ function renderCartDrawer() {
         var itemTotal = item.priceMXN * item.quantity;
         subtotal += itemTotal;
 
-        var customDetails = item.corn + ' • ' + item.salsa;
+        var customDetails = escapeHtml(item.corn) + ' • ' + escapeHtml(item.salsa);
         if (item.doneness && item.doneness.length > 0) {
-            customDetails += ' • ' + item.doneness;
+            customDetails += ' • ' + escapeHtml(item.doneness);
         }
         if (item.specialNotes && item.specialNotes.length > 0) {
-            // Nota de cocina inyectada (posible vector DOM XSS si contiene tags)
-            customDetails += '<br><span style="color:var(--text-secondary); font-style:italic;">Nota al Chef: ' + item.specialNotes + '</span>';
+            customDetails += '<br><span style="color:var(--text-secondary); font-style:italic;">Nota al Chef: ' + escapeHtml(item.specialNotes) + '</span>';
         }
 
         html += '<div class="cart-item-card">';
-        html += '  <img src="' + item.image + '" alt="' + item.name + '" class="cart-item-img" />';
+        html += '  <img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" class="cart-item-img" />';
         html += '  <div class="cart-item-details">';
-        html += '    <h4 class="cart-item-title">' + item.name + '</h4>';
+        html += '    <h4 class="cart-item-title">' + escapeHtml(item.name) + '</h4>';
         html += '    <div class="cart-item-custom-tags">' + customDetails + '</div>';
         html += '    <div class="cart-item-price">$' + itemTotal.toFixed(2) + ' MXN</div>';
         html += '    <div class="cart-item-qty">';
@@ -700,14 +712,17 @@ function addComensalTastingNote() {
     var noteText = input.value.trim();
     if (!noteText) return;
 
-    // Vulnerabilidad pedagógica: asignación directa a innerHTML
+    // Inserción segura mediante nodos DOM (CWE-79 mitigado)
     var noteItem = document.createElement('div');
     noteItem.style.background = 'rgba(226, 168, 75, 0.08)';
     noteItem.style.border = '1px solid rgba(226, 168, 75, 0.2)';
     noteItem.style.padding = '10px';
     noteItem.style.marginTop = '8px';
     noteItem.style.fontSize = '12.5px';
-    noteItem.innerHTML = '<strong>Nota Comensal:</strong> ' + noteText;
+    var noteLabel = document.createElement('strong');
+    noteLabel.textContent = 'Nota Comensal: ';
+    noteItem.appendChild(noteLabel);
+    noteItem.appendChild(document.createTextNode(noteText));
 
     notesList.appendChild(noteItem);
     input.value = '';
@@ -946,9 +961,9 @@ function submitCheckoutPayment(e) {
             }
 
             ticketEl.innerHTML = '' +
-                '<p><strong>Folio de Comanda:</strong> ' + randomFolio + '</p>' +
-                '<p><strong>UUID Fiscal SAT CFDI 4.0:</strong> ' + satUuid + '</p>' +
-                '<p><strong>Comensal:</strong> ' + name + ' (RFC: ' + rfc + ')</p>' +
+                '<p><strong>Folio de Comanda:</strong> ' + escapeHtml(randomFolio) + '</p>' +
+                '<p><strong>UUID Fiscal SAT CFDI 4.0:</strong> ' + escapeHtml(satUuid) + '</p>' +
+                '<p><strong>Comensal:</strong> ' + escapeHtml(name) + ' (RFC: ' + escapeHtml(rfc) + ')</p>' +
                 modalityInfoHtml +
                 '<hr style="border:0; border-top:1px dashed var(--border-subtle); margin:10px 0;">' +
                 '<p><strong>Platillos Solicitados:</strong><br>' + itemsSummary + '</p>' +
@@ -968,7 +983,10 @@ function submitCheckoutPayment(e) {
 function showMestizaToast(msg) {
     var toast = document.createElement('div');
     toast.className = 'mestiza-toast';
-    toast.innerHTML = '<svg class="icon-svg" style="fill:var(--maize-gold);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> <span>' + msg + '</span>';
+    toast.innerHTML = '<svg class="icon-svg" style="fill:var(--maize-gold);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> ';
+    var msgSpan = document.createElement('span');
+    msgSpan.textContent = msg;
+    toast.appendChild(msgSpan);
 
     var container = document.getElementById('toastContainer');
     if (!container) {

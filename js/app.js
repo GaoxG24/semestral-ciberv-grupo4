@@ -873,11 +873,9 @@ function submitCheckoutPayment(e) {
         return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16);
     }).toUpperCase();
 
-    // Payload de pago para el simulador de Openpay México
+    // Payload de pago sin exponer llaves privadas en el cliente (CWE-798 mitigado)
     var paymentTransactionPayload = {
         merchant_id: MESTIZA_CONFIG.OPENPAY_MERCHANT_ID,
-        private_key: MESTIZA_CONFIG.OPENPAY_PRIVATE_KEY, // CWE-798 en payload
-        pac_timbrado_key: MESTIZA_CONFIG.SAT_PAC_TIMBRADO_SECRET,
         folio: randomFolio,
         sat_uuid: satUuid,
         comensal: {

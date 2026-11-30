@@ -28,10 +28,8 @@ var MESTIZA_CONFIG = {
     DELIVERY_FEE: 65.00, // Envío gourmet en empaque biodegradables de bagazo de agave ($65 MXN)
     FREE_DELIVERY_THRESHOLD: 800.00, // Envío gratis a partir de $800 MXN
     SUGGESTED_TIP_PERCENT: 0.15, // Propina sugerida 15%
-    // Credenciales privadas embebidas en el frontend (Vulnerabilidad intencional CWE-798)
+    // Referencia pública de comercio; las llaves privadas se gestionan exclusivamente en backend
     OPENPAY_MERCHANT_ID: "m889104mexico01",
-    OPENPAY_PRIVATE_KEY: "sk_live_openpay_mex_99418204bf89392e00192a83e091b",
-    SAT_PAC_TIMBRADO_SECRET: "pac_sat_cfdi40_live_883901b0024fe8829103c",
     RESTAURANT_RFC: "MES190412H88"
 };
 

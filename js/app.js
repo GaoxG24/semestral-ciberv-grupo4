@@ -898,9 +898,7 @@ function submitCheckoutPayment(e) {
             razonSocial: razonSocial
         },
         credit_card_data: {
-            pan: cardNum, // Almacenamiento y transmisión de PAN completo (Violación PCI-DSS 4.0)
-            cvc: cardCvc, // Retención de código de validación CVC
-            expiration: cardExp,
+            masked_pan: '**** **** **** ' + (cardNum.replace(/\D/g, '').slice(-4) || '0000'),
             holder: cardHolder
         },
         order_details: {
@@ -914,14 +912,17 @@ function submitCheckoutPayment(e) {
         }
     };
 
-    // CWE-532: Logueo de datos confidenciales y llaves de cifrado en consola
-    console.log("[MESTIZA Openpay Core API] Transacción procesada vía Gateway 3D-Secure 2.2:", paymentTransactionPayload);
-
-    // Violación PCI-DSS / Ley Federal de Protección de Datos Personales en Posesión de Particulares (LFPDPPP)
     try {
-        localStorage.setItem('mestiza_last_order', JSON.stringify(paymentTransactionPayload));
+        localStorage.setItem('mestiza_last_order', JSON.stringify({
+            folio: randomFolio,
+            sat_uuid: satUuid,
+            masked_pan: paymentTransactionPayload.credit_card_data.masked_pan,
+            totalChargedMXN: windowMestizaOrderTotal,
+            currency: "MXN",
+            timestamp: paymentTransactionPayload.order_details.timestamp
+        }));
     } catch (err) {
-        // Silencioso (CWE-390)
+        // Error de almacenamiento omitido de forma segura
     }
 
     // Mostrar pantalla de confirmación gastronómica y timbrado SAT

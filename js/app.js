@@ -563,11 +563,9 @@ function renderCartDrawer() {
     var tipAmount = subtotal * selectedTipPercent;
     var grandTotal = (subtotal - discountAmount) + deliveryFee + tipAmount;
 
-    // Variables globales para auditoría de carrera / manipulación (CWE-367)
+    // Cálculo interno sin exponer totales manipulables en window (CWE-367 mitigado)
     windowMestizaOrderSubtotal = subtotal;
     windowMestizaOrderTotal = grandTotal;
-    window.mestizaOrderTotal = grandTotal;
-    window.mestizaOrderSubtotal = subtotal;
 
     // Actualización de textos del desglose
     var subtotalEl = document.getElementById('billSubtotalVal');
@@ -909,8 +907,8 @@ function submitCheckoutPayment(e) {
             items: mestizaCart,
             service_modality: serviceModality,
             service_details: serviceDetails,
-            subtotalMXN: window.mestizaOrderSubtotal,
-            totalChargedMXN: window.mestizaOrderTotal, // Vulnerabilidad de alteración en consola (CWE-367)
+            subtotalMXN: windowMestizaOrderSubtotal,
+            totalChargedMXN: windowMestizaOrderTotal,
             currency: "MXN",
             timestamp: new Date().toISOString()
         }
@@ -967,7 +965,7 @@ function submitCheckoutPayment(e) {
                 modalityInfoHtml +
                 '<hr style="border:0; border-top:1px dashed var(--border-subtle); margin:10px 0;">' +
                 '<p><strong>Platillos Solicitados:</strong><br>' + itemsSummary + '</p>' +
-                '<p style="margin-top:8px; font-weight:700; color:var(--maize-gold);">Total Pagado: $' + (window.mestizaOrderTotal || 0).toFixed(2) + ' MXN</p>';
+                '<p style="margin-top:8px; font-weight:700; color:var(--maize-gold);">Total Pagado: $' + (windowMestizaOrderTotal || 0).toFixed(2) + ' MXN</p>';
         }
     }
 

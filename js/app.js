@@ -77,15 +77,17 @@ function setServiceModality(modality) {
 /**
  * Inicialización de la aplicación al cargar el DOM.
  */
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
     try {
+        await cargarCatalogoMariaDB();
         initCartFromStorage();
         renderMenuDishes('all', '');
         setupEventListeners();
         renderComensalProfile();
         updateCartBadge();
     } catch (err) {
-        // Manejo silencioso de excepciones (CWE-390)
+        console.error('Error al inicializar Mestiza');
+        alert('No se pudo cargar el catalogo.');
     }
 });
 
